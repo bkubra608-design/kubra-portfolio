@@ -68,7 +68,7 @@ export const LedgerShowcase: React.FC = () => {
                 rel="noopener noreferrer"
                 className="px-5 py-2.5 rounded-full bg-gradient-to-r from-purple-600 to-indigo-600 hover:from-purple-500 hover:to-indigo-500 text-xs font-mono text-white flex items-center gap-2 shadow-glow-purple transition-all font-semibold"
               >
-                <span>Launch myledger.pk</span>
+                <span>Visit myledger.pk</span>
                 <ExternalLink className="w-3.5 h-3.5" />
               </a>
             </div>
