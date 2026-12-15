@@ -45,7 +45,7 @@ export default async function handler(req, res) {
     ip: req.headers['x-forwarded-for'] || 'unknown'
   };
 
-  const googleScriptUrl = process.env.GOOGLE_SCRIPT_WEBHOOK_URL;
+  const googleScriptUrl = process.env.GOOGLE_SCRIPT_URL;
 
   if (googleScriptUrl && googleScriptUrl.startsWith('https://script.google.com')) {
     try {
@@ -75,7 +75,7 @@ export default async function handler(req, res) {
 
   return res.status(200).json({
     success: true,
-    message: 'Message received (GOOGLE_SCRIPT_WEBHOOK_URL not configured in Vercel yet).',
+    message: 'Message received (GOOGLE_SCRIPT_URL not configured in Vercel yet).',
     data: { name: payload.name, subject: payload.subject }
   });
 }
