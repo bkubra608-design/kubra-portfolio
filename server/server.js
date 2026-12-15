@@ -96,7 +96,7 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
   });
 
   // Forward to Google Apps Script Web App if configured
-  const googleScriptUrl = process.env.GOOGLE_SCRIPT_WEBHOOK_URL;
+  const googleScriptUrl = process.env.GOOGLE_SCRIPT_URL;
 
   if (googleScriptUrl && googleScriptUrl.startsWith('https://script.google.com')) {
     try {
