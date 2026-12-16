@@ -64,7 +64,7 @@ export const Contact: React.FC = () => {
     try {
       const API_URL =
         import.meta.env.VITE_BACKEND_URL ||
-        (import.meta.env.PROD ? '/api/contact' : 'http://localhost:5000/api/contact');
+        const API_URL = import.meta.env.VITE_BACKEND_URL || 'http://localhost:5000/api/contact';
 
       const response = await fetch(API_URL, {
         method: 'POST',
@@ -84,9 +84,14 @@ export const Contact: React.FC = () => {
         throw new Error('Server returned an error. Using fallback logger.');
       }
 
-      await response.json();
+    const result = await response.json();
 
-      setStatus('success');
+if (!result.success) {
+  throw new Error(result.message || 'Message submission failed.');
+}
+
+setStatus('success');
+      
       confetti({
         particleCount: 100,
         spread: 70,
@@ -100,8 +105,15 @@ export const Contact: React.FC = () => {
         message: '',
         honeypot: ''
       });
-    } catch (err: any) {
-      console.warn('Backend server not connected or offline, recording in local storage fallback:', err);
+      
+    catch (err: any) {
+  console.error('Contact form submission failed:', err);
+
+  setStatus('error');
+  setErrorMessage(
+    'Unable to send your message. Please try again later.'
+  );
+}
       
       const existing = JSON.parse(localStorage.getItem('portfolio_messages') || '[]');
       existing.push({ ...formData, date: new Date().toISOString() });
