@@ -19,9 +19,10 @@ app.use((req, res, next) => {
 app.use(express.json({ limit: '16kb' }));
 app.use(cors({
   origin: process.env.CLIENT_ORIGIN || '*',
-  methods: ['GET', 'POST'],
+  methods: ['GET', 'POST', 'OPTIONS'],
   allowedHeaders: ['Content-Type']
 }));
+app.options('*', cors());
 
 // Rate limiting: max 5 requests per 15 minutes per IP
 const contactLimiter = rateLimit({
@@ -35,12 +36,22 @@ const contactLimiter = rateLimit({
   legacyHeaders: false,
 });
 
+// Root route
+app.get('/', (req, res) => {
+  res.json({
+    status: 'online',
+    timestamp: new Date().toISOString(),
+    service: 'Kubra Muhammad Portfolio Backend API',
+    endpoints: ['/api/health', '/api/contact']
+  });
+});
+
 // Health check endpoint
 app.get('/api/health', (req, res) => {
   res.json({
     status: 'online',
     timestamp: new Date().toISOString(),
-    service: 'Kubra Batool Portfolio Backend API'
+    service: 'Kubra Muhammad Portfolio Backend API'
   });
 });
 
@@ -133,6 +144,10 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
   });
 });
 
-app.listen(PORT, () => {
-  console.log(`🚀 Portfolio backend running on http://localhost:${PORT}`);
-});
+if (!process.env.VERCEL) {
+  app.listen(PORT, () => {
+    console.log(`🚀 Portfolio backend running on http://localhost:${PORT}`);
+  });
+}
+
+export default app;
