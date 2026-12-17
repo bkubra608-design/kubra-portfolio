@@ -14,44 +14,63 @@
  * 6. Copy the generated Web App URL and paste it into server/.env as GOOGLE_SCRIPT_WEBHOOK_URL
  */
 
+
 function doPost(e) {
   var lock = LockService.getScriptLock();
-  lock.tryLock(10000);
+  var locked = false;
 
   try {
-    var doc = SpreadsheetApp.getActiveSpreadsheet();
-    var sheet = doc.getActiveSheet();
+    lock.waitLock(10000);
+    locked = true;
 
-    var data;
-    try {
-      data = JSON.parse(e.postData.contents);
-    } catch (parseErr) {
-      data = e.parameter;
+    var spreadsheet = SpreadsheetApp.getActiveSpreadsheet();
+    var sheet = spreadsheet.getSheetByName('contact data');
+
+    if (!sheet) {
+      throw new Error('Sheet1 tab not found.');
     }
 
-    var timestamp = new Date();
-    var name = data.name || '';
-    var email = data.email || '';
-    var subject = data.subject || '';
-    var message = data.message || '';
-    var ip = data.ip || 'unknown';
+    var data = JSON.parse(e.postData.contents);
 
-    sheet.appendRow([timestamp, name, email, subject, message, ip]);
+    var timestamp = new Date();
+
+    sheet.appendRow([
+      timestamp,
+      data.name || '',
+      data.email || '',
+      data.subject || '',
+      data.message || '',
+      data.ip || 'unknown'
+    ]);
 
     return ContentService
-      .createTextOutput(JSON.stringify({ result: 'success', row: sheet.getLastRow() }))
+      .createTextOutput(JSON.stringify({
+        result: 'success',
+        row: sheet.getLastRow()
+      }))
       .setMimeType(ContentService.MimeType.JSON);
+
   } catch (err) {
     return ContentService
-      .createTextOutput(JSON.stringify({ result: 'error', error: err.toString() }))
+      .createTextOutput(JSON.stringify({
+        result: 'error',
+        error: err.message
+      }))
       .setMimeType(ContentService.MimeType.JSON);
+
   } finally {
-    lock.releaseLock();
+    if (locked) {
+      lock.releaseLock();
+    }
   }
 }
 
 function doGet(e) {
   return ContentService
-    .createTextOutput(JSON.stringify({ status: 'active', message: 'Kubra Batool Contact Webhook is running.' }))
+    .createTextOutput(JSON.stringify({
+      status: 'active',
+      message: 'Kubra Batool Contact API is running.'
+    }))
     .setMimeType(ContentService.MimeType.JSON);
 }
+
