@@ -36,12 +36,17 @@ export default async function handler(req, res) {
     });
   }
 
+  const sanitizeForSheet = (value) => {
+    const cleaned = value.replace(/[\u0000-\u001F\u007F]/g, ' ').trim();
+    return /^[=+\-@]/.test(cleaned) ? `'${cleaned}` : cleaned;
+  };
+
   const payload = {
     timestamp: new Date().toISOString(),
-    name: name.trim(),
-    email: email.trim(),
-    subject: subject.trim(),
-    message: message.trim(),
+    name: sanitizeForSheet(name),
+    email: sanitizeForSheet(email),
+    subject: sanitizeForSheet(subject),
+    message: sanitizeForSheet(message),
     ip: req.headers['x-forwarded-for'] || 'unknown'
   };
 

@@ -7,6 +7,7 @@ dotenv.config();
 
 const app = express();
 app.disable('x-powered-by');
+app.set('trust proxy', 1);
 const PORT = process.env.PORT || 5000;
 
 // Security headers & Middleware
@@ -14,8 +15,15 @@ app.use((req, res, next) => {
   res.setHeader('X-Content-Type-Options', 'nosniff');
   res.setHeader('X-Frame-Options', 'DENY');
   res.setHeader('Referrer-Policy', 'strict-origin-when-cross-origin');
+  res.setHeader('Permissions-Policy', 'camera=(), microphone=(), geolocation=()');
+  res.setHeader('Strict-Transport-Security', 'max-age=63072000; includeSubDomains; preload');
   next();
 });
+
+const sanitizeForSheet = (value) => {
+  const cleaned = value.replace(/[\u0000-\u001F\u007F]/g, ' ').trim();
+  return /^[=+\-@]/.test(cleaned) ? `'${cleaned}` : cleaned;
+};
 app.use(express.json({ limit: '16kb' }));
 app.use(cors({
   origin: process.env.CLIENT_ORIGIN || '*',
@@ -93,10 +101,10 @@ app.post('/api/contact', contactLimiter, async (req, res) => {
 
   const payload = {
     timestamp: new Date().toISOString(),
-    name: name.trim(),
-    email: email.trim(),
-    subject: subject.trim(),
-    message: message.trim(),
+    name: sanitizeForSheet(name),
+    email: sanitizeForSheet(email),
+    subject: sanitizeForSheet(subject),
+    message: sanitizeForSheet(message),
     ip: req.ip || req.headers['x-forwarded-for'] || 'unknown'
   };
 
