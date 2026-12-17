@@ -74,9 +74,14 @@ export const Contact: React.FC = () => {
     setErrorMessage('');
 
     try {
-      const API_URL =
-        import.meta.env.VITE_BACKEND_URL ||
-        (import.meta.env.PROD ? '/api/contact' : 'http://localhost:5000/api/contact');
+      const rawBackendUrl = import.meta.env.VITE_BACKEND_URL?.trim();
+      const API_URL = rawBackendUrl
+        ? rawBackendUrl.endsWith('/api/contact')
+          ? rawBackendUrl
+          : `${rawBackendUrl.replace(/\/+$/, '')}/api/contact`
+        : import.meta.env.PROD
+        ? 'https://kubra-portfolio-6glj.vercel.app/api/contact'
+        : 'http://localhost:5000/api/contact';
 
       const response = await fetch(API_URL, {
         method: 'POST',
