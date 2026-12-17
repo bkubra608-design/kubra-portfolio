@@ -76,7 +76,7 @@ export const Contact: React.FC = () => {
     try {
       const API_URL =
         import.meta.env.VITE_BACKEND_URL ||
-        'http://localhost:5000/api/contact';
+        (import.meta.env.PROD ? '/api/contact' : 'http://localhost:5000/api/contact');
 
       const response = await fetch(API_URL, {
         method: 'POST',

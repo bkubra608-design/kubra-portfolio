@@ -45,7 +45,8 @@ export default async function handler(req, res) {
     ip: req.headers['x-forwarded-for'] || 'unknown'
   };
 
-  const googleScriptUrl = process.env.GOOGLE_SCRIPT_URL;
+  const googleScriptUrl =
+    process.env.GOOGLE_SCRIPT_URL || process.env.GOOGLE_SCRIPT_WEBHOOK_URL;
 
   if (googleScriptUrl && googleScriptUrl.startsWith('https://script.google.com')) {
     try {
